@@ -1,6 +1,7 @@
 package com.example
 
 import android.content.Context
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,10 +13,19 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class ExampleRobolectricTest {
 
-  @Test
-  fun `read string from context`() {
-    val context = ApplicationProvider.getApplicationContext<Context>()
-    val appName = context.getString(R.string.app_name)
-    assertTrue("Expected non-blank app_name", appName.isNotBlank())
-  }
+    @Test
+    fun `read string from context`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val appName = context.getString(R.string.app_name)
+        assertTrue("Expected non-blank app_name", appName.isNotBlank())
+    }
+
+    @Test
+    fun `launch MainActivity without crashing`() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                assertTrue(!activity.isFinishing)
+            }
+        }
+    }
 }

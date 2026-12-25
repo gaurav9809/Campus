@@ -69,19 +69,23 @@ fun AuthScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val credentialManager = remember(context) {
+        runCatching { CredentialManager.create(context) }.getOrNull()
+    }
 
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = onAuthSuccess,
-            onUnauthenticated = {},
-            scope = scope,
-        )
+    LaunchedEffect(credentialManager) {
+        if (credentialManager != null) {
+            attemptAutoSignIn(
+                context = context,
+                credentialManager = credentialManager,
+                onAuthSuccess = onAuthSuccess,
+                onUnauthenticated = {},
+                scope = scope,
+            )
+        }
     }
 
     val bgBrush = Brush.verticalGradient(
@@ -208,11 +212,16 @@ fun AuthScreen(
 
             Button(
                 onClick = {
+                    val manager = credentialManager
+                    if (manager == null) {
+                        errorMessage = "Google Play services Credential Manager is unavailable on this device."
+                        return@Button
+                    }
                     errorMessage = null
                     isLoading = true
                     onGoogleSignInClicked(
                         context = context,
-                        credentialManager = credentialManager,
+                        credentialManager = manager,
                         onAuthSuccess = {
                             isLoading = false
                             onAuthSuccess()
