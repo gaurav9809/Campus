@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">CampusCircle</string>
+    <string name="default_web_client_id">559335084836-v51unt097qfc1ocvki4ciicoelngqq2m.apps.googleusercontent.com</string>
     <string name="tagline">Private, encrypted hangout for your college squad</string>
     <string name="sign_in_google">Sign in with Google</string>
     <string name="sign_out">Sign out</string>
